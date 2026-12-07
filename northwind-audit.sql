@@ -1,5 +1,5 @@
 USE northwind;
--- 1.Excecutive Monthly revenue and MoM GrowthAudit
+-- 1.Excecutive Monthly Revenue and MoM GrowthAudit
 with MonthlySales as(
      select  date_format(o.OrderDate,'%Y-%m') as SalesMonth,
      count(distinct o.OrderID) as TotalOrders,
@@ -21,7 +21,7 @@ round(
 lag(ms.TotalRevenue,1)over( order by ms.SalesMonth) *100,2) as MoMGrowthPercent
 from MonthlySales ms;
 
--- 2.Customer Segmentation &amp; Lifetime Value (LTV) Audit
+-- 2.Customer Segmentation & Lifetime Value (LTV) Audit
 
 with CustomerSales as(
      select c.CustomerID,c.CompanyName,
@@ -51,7 +51,7 @@ case
 from CustomerSales cs
 ORDER BY CustomerRank ASC;
 
--- 3.Supply Chain &amp; Shipping Bottleneck Audit
+-- 3.Supply Chain & Shipping Bottleneck Audit
 SELECT s.CompanyName AS ShipperName, o.ShipCountry,
 	   COUNT(o.OrderID) AS TotalShippedOrders,
        ROUND(AVG(DATEDIFF(o.ShippedDate, o.OrderDate)), 2) AS AverageShippingDays,
@@ -63,7 +63,7 @@ WHERE o.ShippedDate IS NOT NULL
 GROUP BY s.CompanyName, o.ShipCountry
 ORDER BY AverageShippingDays DESC;
 
- -- Product Category &amp; Top-Performer Analysis
+ -- 4.Product Category & Top-Performer Analysis
  
  with ProductSales as(
       select c.CategoryName,p.ProductName,
@@ -87,7 +87,8 @@ ORDER BY AverageShippingDays DESC;
  order by ps.CategoryName asc;
  
  
- -- Attrition &amp; Dead Inventory Audit
+-- 5.Attrition & Dead Inventory Audit
+
 -- Unsold Products
 with UnsoldProducts as(
      select DISTINCT p.ProductID,p.ProductName,p.UnitPrice
