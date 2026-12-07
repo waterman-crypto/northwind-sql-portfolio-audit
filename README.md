@@ -1,3 +1,148 @@
-# northwind-sql-portfolio-audit
-"End-to-End SQL Operational &amp;amp; Revenue Audit on Northwind Database"
-\# 📊 Northwind E-Commerce SQL Audit &amp; Performance Analytics ## 📌 Executive Summary This project presents an end-to-end SQL database audit for \*\*Northwind Traders\*\*, an international e-commerce specialty foods supplier. Using MySQL, I conducted a 5-part performance analysis covering executive growth trends, customer lifetime value (LTV) segmentation, supply chain bottlenecks, category performance, and account attrition. --- ## 🛠️ Tech Stack &amp; Analytical Concepts \* \*\*Database\*\*: MySQL (Northwind Schema) \* \*\*Advanced SQL Techniques\*\*: \* \*\*CTEs (Common Table Expressions)\*\* for modular query design \* \*\*Window Functions\*\* (\`LAG()\`, \`DENSE\_RANK() OVER (PARTITION BY ...)\`) \* \*\*Conditional Aggregation\*\* (\`SUM(CASE WHEN ...)\`) \* \*\*Anti-Joins\*\* (\`LEFT JOIN ... WHERE IS NULL\`) \* \*\*Multi-Table Joins\*\* across orders, order details, customers, products, categories, and shippers --- ## 🎯 5-Part Analytical Challenges &amp; Business Solutions ### 1️⃣ Executive Monthly Revenue &amp; MoM Growth Audit \* \*\*Business Need\*\*: Track monthly financial velocity and percentage revenue growth. \* \*\*SQL Approach\*\*: Built a CTE calculating monthly revenue using \`DATE\_FORMAT(OrderDate, '%Y-%m')\` and evaluated month-over-month (MoM) growth using \`LAG() OVER (ORDER BY SalesMonth)\`. \* \*\*Key Finding\*\*: Highlights peak sales periods and identifies revenue shifts across consecutive trading months. ### 2️⃣ Customer Segmentation &amp; Lifetime Value (LTV) Audit \* \*\*Business Need\*\*: Identify high-value accounts and segment customers into operational spend tiers. \* \*\*SQL Approach\*\*: Aggregated lifetime spend per client (\`SUM(UnitPrice \* Quantity \* (1 - Discount))\`), bucketed clients into \`VIP\` (≥$10k), \`Gold\` (≥$5k), \`Silver\` (≥$1k), and \`Bronze\` tiers using \`CASE WHEN\`, and ranked them with \`DENSE\_RANK()\`. \* \*\*Key Finding\*\*: Isolated top VIP clients (e.g., \*Save-a-lot Markets\*, \*Ernst Handel\*) to prioritize high-touch account management. ### 3️⃣ Supply Chain &amp; Shipping Bottleneck Audit \* \*\*Business Need\*\*: Evaluate shipping carrier efficiency and spot country-level fulfillment delays. \* \*\*SQL Approach\*\*: Calculated turn-around times using \`DATEDIFF(ShippedDate, OrderDate)\` and flagged delayed shipments (&gt;7 days) using conditional aggregation (\`SUM(CASE WHEN ... &gt; 7 THEN 1 ELSE 0 END)\`). \* \*\*Key Finding\*\*: Identified slow logistics routes across specific destination countries to optimize carrier contracts. ### 4️⃣ Category Top-Performer Analysis \* \*\*Business Need\*\*: Extract the Top 2 revenue-generating products per product category. \* \*\*SQL Approach\*\*: Applied \`DENSE\_RANK() OVER (PARTITION BY CategoryName ORDER BY TotalRevenue DESC)\` inside a CTE and filtered \`WHERE CategoryRank &lt;= 2\`. \* \*\*Key Finding\*\*: Gives category managers an automated filter for top-performing SKUs without manual data manipulation. ### 5️⃣ Account Attrition &amp; Inventory Velocity Audit \* \*\*Business Need\*\*: Audit inactive accounts and locate unsold inventory ("dead stock"). \* \*\*SQL Approach\*\*: Implemented anti-joins (\`LEFT JOIN ... WHERE IS NULL\`) across product and customer tables. \* \*\*Key Finding\*\*: \* \*\*Product Inventory\*\*: Confirmed 100% catalog utilization (0 dead SKUs). \* \*\*Customer Accounts\*\*: Successfully flagged inactive customer accounts that have never placed an order for targeted re-engagement campaigns. --- ## 🚀 How to Run These Queries 1\. Clone this repository. 2\. Load the standard \`Northwind.sql\` schema into \*\*MySQL Workbench\*\* or \*\*PostgreSQL\*\*. 3\. Execute the scripts in \`/queries/northwind\_audit.sql\`.
+# 📊 Northwind E-Commerce SQL Audit & Performance Analytics
+
+## 📌 Executive Summary
+
+This project presents an end-to-end SQL operational and revenue audit of **Northwind Traders**, an international specialty foods supplier.
+
+Using MySQL and the Northwind database, I conducted a five-part performance analysis to evaluate business growth, customer lifetime value, supply chain efficiency, product category performance, and customer activity.
+
+The objective was to transform raw transactional data into meaningful business insights that can support data-driven decision-making.
+
+---
+
+## 🛠️ Tech Stack & Analytical Concepts
+
+**Database:** MySQL  
+**Environment:** MySQL Workbench
+
+### Advanced SQL Techniques
+
+- **Common Table Expressions (CTEs):** Used to structure complex queries into reusable, logical steps.
+- **Window Functions:** Applied `LAG()` and `DENSE_RANK()` for month-over-month comparisons and ranking analysis.
+- **Conditional Aggregation:** Used `SUM(CASE WHEN ...)` to calculate business-specific metrics.
+- **Anti-Joins:** Used `LEFT JOIN ... WHERE IS NULL` to identify unmatched records.
+- **Multi-Table Joins:** Combined data across orders, order details, customers, products, categories, and shippers.
+- **Date Functions:** Used `DATE_FORMAT()` and `DATEDIFF()` for time-based analysis.
+- **Aggregate Functions:** Applied `SUM()`, `AVG()`, and `COUNT()` to calculate key performance metrics.
+
+---
+
+## 🎯 Five Analytical Challenges & Business Solutions
+
+### 1. Executive Monthly Revenue & Month-over-Month Growth Audit
+
+**Business Need:**  
+Track monthly revenue trends and identify changes in business performance over consecutive months.
+
+**SQL Approach:**
+- Calculated monthly revenue using `SUM()` and `DATE_FORMAT(OrderDate, '%Y-%m')`.
+- Used a CTE to organize monthly revenue calculations.
+- Applied `LAG() OVER (ORDER BY SalesMonth)` to retrieve the previous month's revenue.
+- Calculated month-over-month (MoM) revenue growth.
+
+**Key Finding:**  
+Identified peak sales periods and highlighted revenue fluctuations across consecutive trading months, providing visibility into business growth trends.
+
+---
+
+### 2. Customer Segmentation & Lifetime Value (LTV) Audit
+
+**Business Need:**  
+Identify high-value customers and segment accounts based on their total purchasing contribution.
+
+**SQL Approach:**
+- Calculated customer lifetime spend using:
+
+  ```sql
+  SUM(UnitPrice * Quantity * (1 - Discount))
+  ```
+
+- Used `CASE WHEN` to categorize customers into spending tiers:
+  - **VIP:** ≥ $10,000
+  - **Gold:** ≥ $5,000
+  - **Silver:** ≥ $1,000
+  - **Bronze:** Below $1,000
+- Applied `DENSE_RANK()` to rank customers based on their lifetime spending.
+
+**Key Finding:**  
+Identified high-value customers, including **Save-a-lot Markets** and **Ernst Handel**, providing an opportunity to prioritize customer retention and account management strategies.
+
+---
+
+### 3. Supply Chain & Shipping Bottleneck Audit
+
+**Business Need:**  
+Evaluate shipping performance across carriers and identify potential fulfillment delays across destination countries.
+
+**SQL Approach:**
+- Calculated shipping turnaround time using `DATEDIFF(ShippedDate, OrderDate)`.
+- Classified shipments taking more than seven days as delayed.
+- Used conditional aggregation with `SUM(CASE WHEN ... THEN 1 ELSE 0 END)` to count delayed shipments.
+- Compared shipping performance across carriers and destination countries.
+
+**Key Finding:**  
+Highlighted potentially slow shipping routes and fulfillment bottlenecks, providing insights that could support logistics optimization and carrier performance evaluation.
+
+---
+
+### 4. Category Top-Performer Analysis
+
+**Business Need:**  
+Identify the top two revenue-generating products within each product category.
+
+**SQL Approach:**
+- Aggregated product revenue using order details.
+- Used `DENSE_RANK()` with `PARTITION BY CategoryName` to rank products within each category.
+- Organized the ranking logic inside a CTE.
+- Filtered the results using `WHERE CategoryRank <= 2`.
+
+**Key Finding:**  
+Created a category-level ranking of top-performing products, helping category managers identify products contributing the most revenue.
+
+---
+
+### 5. Account Activity & Inventory Utilization Audit
+
+**Business Need:**  
+Identify customers who have never placed an order and products with no recorded sales.
+
+**SQL Approach:**
+- Implemented anti-joins using `LEFT JOIN ... WHERE IS NULL`.
+- Compared customer records against order records to identify customers without orders.
+- Compared product records against order details to identify products without recorded sales.
+
+**Key Findings:**
+
+- **Product Performance:** Found zero products without recorded sales, indicating that every product in the analyzed catalog had at least one recorded sale.
+- **Customer Activity:** Identified customer accounts that had never placed an order, highlighting potential opportunities for targeted engagement campaigns.
+
+---
+
+## 🚀 How to Run This Project
+
+1. Clone or download this repository.
+2. Install MySQL and open MySQL Workbench.
+3. Import the standard Northwind database schema (`Northwind.sql`).
+4. Open the SQL script located at:
+
+   ```text
+   /queries/northwind_audit.sql
+   ```
+
+5. Execute the queries in MySQL Workbench to reproduce the analysis.
+
+**Note:** The queries use MySQL-specific syntax, including `DATE_FORMAT()`. PostgreSQL users may need to adapt the syntax before execution.
+
+---
+
+## 📈 Project Outcome
+
+This project demonstrates the practical application of SQL for business-oriented data analysis, including:
+
+- Revenue trend analysis and growth measurement.
+- Customer segmentation and lifetime value analysis.
+- Shipping performance and operational bottleneck identification.
+- Product ranking and category-level performance analysis.
+- Customer activity auditing and product sales validation.
+
+**The project focuses on converting relational database records into actionable business insights using SQL.**
